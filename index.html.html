@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Art of Living Programs, Curchorem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky logo header, colourful animated hero with next-program countdown, tabbed slider where each program has its own colour world (info + interactive bits left, animated illustration right), venue band, contact footer. */
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #d9480f; }
+
+:root {
+  --bg: #f6f4fc;
+  --surface: #ffffff;
+  --ink: #1b1840;
+  --muted: #565379;
+  --line: #e0ddf1;
+  --k1: #d9480f;   /* Intuition Level 2: saffron */
+  --k2: #0b8f6a;   /* Happiness: teal */
+  --k3: #5f3dc4;   /* Sahaj Samadhi: violet */
+  --k4: #c2255c;   /* Juniors: berry */
+  --footer-bg: #1b1840;
+  --footer-ink: #efeefb;
+  --footer-muted: #b3b0d8;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #110f28; --surface: #1c1941; --ink: #efeefb; --muted: #b6b3dc; --line: #322e66;
+    --footer-bg: #0b0a1d; --footer-ink: #efeefb; --footer-muted: #a9a6d2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #110f28; --surface: #1c1941; --ink: #efeefb; --muted: #b6b3dc; --line: #322e66;
+  --footer-bg: #0b0a1d; --footer-ink: #efeefb; --footer-muted: #a9a6d2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  --tint: var(--k1);
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  background:
+    radial-gradient(900px 520px at 88% 8%, color-mix(in srgb, var(--tint) 20%, transparent), transparent 70%),
+    radial-gradient(760px 480px at -6% 48%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 72%),
+    var(--bg);
+  transition: --tint .7s ease;
+}
+body[data-active="1"] { --tint: var(--k2); }
+body[data-active="2"] { --tint: var(--k3); }
+body[data-active="3"] { --tint: var(--k4); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; border-radius: 8px; }
+.wrap {
+  width: 100%; max-width: 1180px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Header */
+.site-header { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, var(--k1), var(--k2), var(--k3), var(--k4)); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; min-width: 0; }
+.brand img { height: 48px; width: auto; max-width: 100%; display: block; }
+.wordmark { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; }
+.wordmark small { display: block; font-family: var(--font-body); font-weight: 600; font-size: .7rem; letter-spacing: .14em; color: var(--muted); }
+.nav { display: flex; gap: 20px; font-weight: 700; font-size: .95rem; }
+.nav a { text-decoration: none; color: var(--muted); padding: 6px 2px; }
+.nav a:hover { color: var(--ink); }
+
+/* Hero */
+.hero-band { margin: 18px 0 0; }
+.hero {
+  position: relative; overflow: hidden; isolation: isolate; color: #fff;
+  border-radius: 28px; padding: clamp(24px, 5vw, 56px);
+  background: linear-gradient(115deg, #2b1b6b 0%, #7a1f7f 52%, #d9480f 100%);
+  background-size: 160% 160%;
+  animation: shift 14s ease-in-out infinite alternate;
+}
+@keyframes shift { to { background-position: 100% 60%; } }
+.hero-copy { position: relative; z-index: 2; max-width: 600px; }
+.eyebrow { font-weight: 700; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; margin-top: 10px; }
+.hero .lede { margin-top: 14px; font-size: 1.08rem; opacity: .95; max-width: 52ch; }
+.next-chip {
+  display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 20px; padding: 8px 16px; border-radius: 999px;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4);
+  font-weight: 700; font-size: .95rem;
+}
+.next-chip .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: #ffd43b; animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 22px; font-weight: 600; font-size: .92rem; opacity: .95; }
+.hero-art { position: absolute; z-index: 1; right: -40px; top: 50%; width: min(52%, 460px); transform: translateY(-50%); pointer-events: none; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+  background: var(--sk, var(--k1)); color: #fff;
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+  padding: 13px 26px; border-radius: 999px; text-decoration: none; border: 2px solid transparent;
+  transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--sk, var(--k1)) 38%, transparent);
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 10px 24px color-mix(in srgb, var(--sk, var(--k1)) 45%, transparent); }
+.btn.light { background: #fff; color: #1b1840; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.btn.outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); box-shadow: none; padding: 11px 22px; font-size: .95rem; }
+.btn.ghost:hover { border-color: var(--sk); }
+.btn .arr { transition: transform .15s; }
+.btn:hover .arr { transform: translateX(4px); }
+
+/* Tabs */
+.tabs-bar { padding-block: 26px 12px; }
+.tabs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+.tab {
+  flex: 1 0 auto; min-width: 160px; text-align: left; cursor: pointer;
+  background: var(--surface); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 16px; padding: 10px 16px; font: inherit;
+  display: flex; flex-direction: column; gap: 2px; position: relative;
+  transition: transform .2s, border-color .2s, background .2s, color .2s;
+}
+.tab b { font-family: var(--font-display); font-size: .95rem; font-weight: 600; }
+.tab span { font-size: .86rem; color: var(--muted); font-weight: 600; }
+.tab:hover { transform: translateY(-2px); border-color: var(--tabc); }
+.tab[aria-selected="true"] { background: var(--tabc); border-color: var(--tabc); color: #fff; }
+.tab[aria-selected="true"] span { color: rgba(255,255,255,.92); }
+
+/* Slider */
+.track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-block: 4px 18px; position: relative; }
+.track::-webkit-scrollbar { display: none; }
+.slide {
+  flex: 0 0 100%; min-width: 0; scroll-snap-align: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 28px;
+  padding: clamp(16px, 2.8vw, 30px);
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 34px);
+}
+.info, .media { min-width: 0; }
+.media { display: flex; flex-direction: column; gap: 14px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag {
+  display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase;
+  padding: 6px 13px; border-radius: 999px; background: color-mix(in srgb, var(--sk) 16%, var(--surface));
+}
+.tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--sk); }
+.status { display: inline-block; background: var(--sk); color: #fff; font-weight: 700; font-size: .82rem; padding: 6px 13px; border-radius: 999px; }
+.slide h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 800; margin-top: 14px; }
+.when { display: flex; align-items: stretch; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+.datebox {
+  background: linear-gradient(135deg, var(--ga), var(--gb)); color: #fff;
+  border-radius: 18px; padding: 10px 20px; text-align: center; min-width: 126px;
+}
+.datebox strong { display: block; font-family: var(--font-display); font-size: 2.1rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.datebox small { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: .72rem; opacity: .95; }
+.times { align-self: center; font-weight: 600; font-size: .98rem; }
+.times div { display: flex; gap: 8px; flex-wrap: wrap; }
+.times span { color: var(--muted); min-width: 96px; }
+.desc { margin-top: 16px; color: var(--muted); max-width: 62ch; }
+.slide h3 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin-top: 20px; color: var(--muted); font-family: var(--font-body); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem;
+  background: color-mix(in srgb, var(--sk) 14%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--sk) 40%, var(--surface));
+  transition: transform .15s, background .15s, color .15s;
+}
+.chip:hover { transform: translateY(-3px) rotate(-1.5deg); background: var(--sk); color: #fff; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 24px; }
+
+/* Accordions */
+.accs { margin-top: 10px; }
+details.acc { border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; transition: background .2s, border-color .2s; }
+details.acc + details.acc { margin-top: 8px; }
+details.acc[open] { border-color: var(--sk); background: color-mix(in srgb, var(--sk) 8%, var(--surface)); }
+details.acc summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-weight: 700; }
+details.acc summary::-webkit-details-marker { display: none; }
+.ic { width: 30px; height: 30px; flex: none; border-radius: 10px; background: var(--sk); display: grid; place-items: center; }
+.ic::before { content: ""; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.chev { margin-left: auto; transition: transform .2s; color: var(--muted); }
+details.acc[open] .chev { transform: rotate(180deg); }
+.acc .body { padding: 0 16px 14px 58px; color: var(--muted); }
+
+/* Happiness dimensions */
+.dims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.dim {
+  cursor: pointer; font: inherit; font-weight: 700; padding: 10px 6px; border-radius: 14px;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--line);
+  transition: transform .15s, background .15s, color .15s, border-color .15s;
+}
+.dim:hover { transform: translateY(-3px); border-color: var(--dc); }
+.dim[aria-pressed="true"] { background: var(--dc); border-color: var(--dc); color: #fff; }
+.dim-panel {
+  margin-top: 10px; padding: 14px 16px; border-radius: 16px; min-height: 5.6em;
+  background: color-mix(in srgb, var(--dc) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--dc) 45%, var(--surface));
+  transition: background .25s, border-color .25s;
+}
+
+/* Illustration panels */
+.panel {
+  position: relative; border-radius: 22px; overflow: hidden; min-height: 320px; flex: 1 1 auto; isolation: isolate;
+  background: linear-gradient(140deg, var(--ga), var(--gb));
+  display: flex; flex-direction: column;
+}
+.panel svg { flex: 1 1 auto; width: 100%; min-height: 0; height: 100%; display: block; }
+.panel svg * { transform-box: view-box; }
+.orb-ui { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 16px 18px; color: #fff; text-align: center; }
+.orb-label { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; min-height: 1.6em; }
+.orb-btn { cursor: pointer; background: #fff; color: #0b3b5a; border: 0; font-family: var(--font-display); font-weight: 700; padding: 10px 22px; border-radius: 999px; font-size: .95rem; }
+.orb-btn:hover { transform: translateY(-2px); }
+.orb-note { font-size: .82rem; opacity: .9; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fact {
+  background: color-mix(in srgb, var(--sk) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--sk) 35%, var(--surface));
+  border-radius: 16px; padding: 12px 14px; transition: transform .15s;
+}
+.fact:hover { transform: translateY(-3px) scale(1.02); }
+.fact strong { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; line-height: 1.15; }
+.fact span { display: block; margin-top: 3px; font-size: .86rem; color: var(--muted); }
+
+/* SVG animation */
+.spin { animation: spin 3.2s linear infinite; }
+.slow-spin { animation: spin 40s linear infinite; transform-origin: 200px 160px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.pulse { animation: pulse 4s ease-in-out infinite; transform-origin: 200px 165px; }
+@keyframes pulse { 50% { transform: scale(1.08); opacity: .75; } }
+.float { animation: floaty 5s ease-in-out infinite; }
+.float.d1 { animation-delay: -1.2s; } .float.d2 { animation-delay: -2.4s; } .float.d3 { animation-delay: -3.6s; }
+@keyframes floaty { 50% { transform: translateY(-12px); } }
+.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+.twinkle.d1 { animation-delay: -.8s; } .twinkle.d2 { animation-delay: -1.6s; }
+@keyframes twinkle { 50% { opacity: .15; } }
+.ripple { transform-origin: 200px 160px; animation: ripple 4s ease-out infinite; }
+.ripple.d1 { animation-delay: 1.3s; } .ripple.d2 { animation-delay: 2.6s; }
+@keyframes ripple { from { transform: scale(1); opacity: .55; } to { transform: scale(2); opacity: 0; } }
+#orb { transform-origin: 200px 160px; transition: transform 4s ease-in-out; }
+.bloom { transform-origin: 200px 232px; animation: bloom 6s ease-in-out infinite; }
+@keyframes bloom { 50% { transform: scale(1.04); } }
+.rise { animation: rise 7s linear infinite; }
+.rise.d1 { animation-delay: -2s; } .rise.d2 { animation-delay: -4s; } .rise.d3 { animation-delay: -5.5s; }
+@keyframes rise { from { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } to { transform: translateY(-120px); opacity: 0; } }
+.bounce { animation: bounce 1.8s ease-in-out infinite; }
+.bounce.d1 { animation-delay: -.5s; } .bounce.d2 { animation-delay: -1s; } .bounce.d3 { animation-delay: -1.4s; }
+@keyframes bounce { 50% { transform: translateY(-18px); } }
+.wobble { animation: wobble 3s ease-in-out infinite; }
+@keyframes wobble { 50% { transform: rotate(4deg); } }
+
+/* Venue */
+.venue { margin-top: 36px; }
+.venue-card {
+  color: #fff; border-radius: 28px; padding: clamp(22px, 3.4vw, 40px);
+  background: linear-gradient(115deg, #1b1840, #5f3dc4 70%, #c2255c);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px;
+}
+.venue-card h2 { font-size: 1.6rem; font-weight: 800; margin-top: 6px; }
+.venue-card address { font-style: normal; margin-top: 8px; opacity: .92; max-width: 52ch; }
+
+/* Footer */
+.site-footer { margin-top: 48px; background: var(--footer-bg); color: var(--footer-ink); position: relative; }
+.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--k1), var(--k2), var(--k3), var(--k4)); }
+.site-footer .wrap.row { padding-block: 38px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 40px; }
+.site-footer h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+.site-footer p { color: var(--footer-muted); max-width: 40ch; }
+.contacts { display: grid; gap: 10px; }
+.contact { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.contact b { font-family: var(--font-display); font-weight: 600; min-width: 150px; }
+.contact a { font-weight: 700; font-variant-numeric: tabular-nums; color: inherit; text-decoration: none; border-bottom: 1px dashed var(--footer-muted); }
+.small { font-size: .82rem; color: var(--footer-muted); padding-block: 0 26px; }
+
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.arrows { display: flex; gap: 10px; }
+.arrow {
+  width: 48px; height: 48px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; line-height: 1;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--line); display: grid; place-items: center;
+  transition: transform .15s, background .15s, color .15s;
+}
+.arrow:hover:not(:disabled) { background: var(--ink); color: var(--surface); transform: scale(1.06); }
+.arrow:disabled { opacity: .35; cursor: default; }
+.counter { font-family: var(--font-display); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .slide { grid-template-columns: minmax(0, 1fr); }
+  .media { order: -1; }
+  .nav { display: none; }
+  .hero-art { opacity: .28; width: 80%; right: -20%; }
+}
+@media (max-width: 520px) {
+  .brand img { height: 40px; }
+  .dims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .times span { min-width: 90px; }
+  .contact b { min-width: 0; width: 100%; }
+  .acc .body { padding-left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body data-active="0">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="The Art of Living">
+      <!-- Save your official logo next to this file as logo.png and it appears here -->
+      <img src="https://www.artofliving.org/sites/www.artofliving.org/files/styles/original_image/public/wysiwyg_imageupload/aolf_logo_1.png" width="100px" height="30px" alt="The Art of Living" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <span class="wordmark" >The Art of Living<small>Curchorem · Goa</small></span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#programs">Programs</a>
+      <a href="#venue">Venue</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero-band">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Upcoming programs · Curchorem, Goa</p>
+        <h1>Breathe deeper. Think clearer. Trust your intuition.</h1>
+        <p class="lede">Four Art of Living programs for children, teens and adults, all at one venue. Pick one below to see the dates, what you will learn and how to register.</p>
+        <div class="next-chip" id="nextChip"><span class="pulse-dot"></span><span id="nextText">Next up: Intuition Process Level 2</span></div>
+        <div class="hero-actions">
+          <a class="btn light" id="heroReg" href="https://aolt.in/1080706" target="_blank" rel="noopener">Register for next program <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn outline" href="#programs">Explore all programs</a>
+        </div>
+        <div class="hero-meta"><span>Clubhouse, Karpe Prestige</span><span>12 December to 10 January</span></div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="hsun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#ffa94d"/></radialGradient>
+        </defs>
+        <g class="slow-spin" style="transform-origin:200px 200px">
+          <g stroke="#ffe066" stroke-width="5" stroke-linecap="round" opacity=".85">
+            <line x1="200" y1="30" x2="200" y2="62"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(30 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(60 200 200)"/>
+            <line x1="200" y1="30" x2="200" y2="62" transform="rotate(90 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(120 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(150 200 200)"/>
+            <line x1="200" y1="30" x2="200" y2="62" transform="rotate(180 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(210 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(240 200 200)"/>
+            <line x1="200" y1="30" x2="200" y2="62" transform="rotate(270 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(300 200 200)"/><line x1="200" y1="30" x2="200" y2="62" transform="rotate(330 200 200)"/>
+          </g>
+        </g>
+        <circle cx="200" cy="200" r="110" fill="url(#hsun)" class="pulse" style="transform-origin:200px 200px"/>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 10"/>
+        <circle class="float" cx="70" cy="110" r="10" fill="#ff8787"/>
+        <circle class="float d1" cx="340" cy="90" r="8" fill="#74c0fc"/>
+        <circle class="float d2" cx="350" cy="300" r="12" fill="#b197fc"/>
+        <circle class="float d3" cx="60" cy="300" r="9" fill="#8ce99a"/>
+      </svg>
+    </section>
+  </div>
+
+  <section id="programs" aria-label="Programs">
+    <div class="wrap">
+      <div class="tabs-bar">
+        <div class="tabs" role="tablist" aria-label="Choose a program">
+          <button class="tab" role="tab" aria-selected="true" style="--tabc:var(--k1)"><b>Intuition Process L2</b><span>12–13 Dec</span></button>
+          <button class="tab" role="tab" aria-selected="false" style="--tabc:var(--k2)"><b>Happiness Program</b><span>14–16 Dec</span></button>
+          <button class="tab" role="tab" aria-selected="false" style="--tabc:var(--k3)"><b>Sahaj Samadhi</b><span>21–23 Dec</span></button>
+          <button class="tab" role="tab" aria-selected="false" style="--tabc:var(--k4)"><b>Intuition Process Juniors</b><span>3–10 Jan</span></button>
+        </div>
+      </div>
+
+      <div class="slider">
+        <div class="track" id="track" tabindex="0" aria-label="Programs slider. Use left and right arrow keys.">
+
+          <!-- 1. Intuition Process Level 2 -->
+          <article class="slide" style="--sk:var(--k1);--ga:#ff922b;--gb:#c2255c" aria-label="Intuition Process Level 2" data-name="Intuition Process Level 2" data-start="2026-12-12" data-end="2026-12-13">
+            <div class="info">
+              <div class="badges"><span class="tag"><i></i>Ages 8–18 · Level 1 required</span><span class="status">Upcoming</span></div>
+              <h2>Intuition Process Level 2</h2>
+              <div class="when">
+                <div class="datebox"><strong>12–13</strong><small>December 2026</small></div>
+                <div class="times">
+                  <div><span>Saturday 12</span> 6 PM to 8 PM</div>
+                  <div><span>Sunday 13</span> 4 PM to 8 PM</div>
+                </div>
+              </div>
+              <p class="desc">An advanced program for children and teens who have already completed Level 1 (IP Kids, IP Teens or IP Senior). It builds on the foundational intuition exercises with meditation, focus practices and everyday decision-making skills.</p>
+              <h3>Key focus areas · tap to open</h3>
+              <div class="accs">
+                <details class="acc" open><summary><span class="ic"></span>Mind-focus and object exercises<span class="chev">▾</span></summary><div class="body">Guided concentration activities, such as attempting to spin balanced paper rotors on needles or bend spoons.</div></details>
+                <details class="acc"><summary><span class="ic"></span>Language and script exercises<span class="chev">▾</span></summary><div class="body">Practices aimed at tuning into or interpreting unfamiliar languages and scripts.</div></details>
+                <details class="acc"><summary><span class="ic"></span>Everyday intuition<span class="chev">▾</span></summary><div class="body">Applying inner focus and calm to practical tasks like finding lost items, making choices, and staying grounded in school or sports.</div></details>
+              </div>
+              <h3>Format and eligibility</h3>
+              <div class="chips"><span class="chip">Two-day in-person workshop</span><span class="chip">Level 1 completed (Kids, Teens or Senior)</span></div>
+              <div class="cta-row">
+                <a class="btn" href="https://aolt.in/1080706" target="_blank" rel="noopener">Register now <span class="arr" aria-hidden="true">→</span></a>
+                <a class="btn ghost" href="https://youtu.be/eFMZSgg97gs" target="_blank" rel="noopener">Watch intro video ↗</a>
+              </div>
+            </div>
+            <div class="media">
+              <div class="panel">
+                <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="An eye with a spinning paper rotor and floating letters from different scripts">
+                  <defs><radialGradient id="g1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+                  <circle class="pulse" cx="200" cy="165" r="140" fill="url(#g1)"/>
+                  <path d="M105 165 Q200 80 295 165 Q200 250 105 165Z" fill="#fff" fill-opacity=".95"/>
+                  <circle cx="200" cy="165" r="40" fill="#ffd43b"/>
+                  <circle cx="200" cy="165" r="23" fill="#2b1b6b"/>
+                  <circle cx="211" cy="154" r="7" fill="#fff"/>
+                  <g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9">
+                    <line x1="200" y1="62" x2="200" y2="40"/><line x1="150" y1="78" x2="138" y2="58"/><line x1="250" y1="78" x2="262" y2="58"/>
+                  </g>
+                  <g transform="translate(66 226)">
+                    <line x1="0" y1="0" x2="0" y2="64" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                    <ellipse cx="0" cy="66" rx="16" ry="4" fill="#fff" fill-opacity=".7"/>
+                    <g class="spin" style="transform-origin:0 0">
+                      <path d="M0 0 L36 -13 L36 9Z" fill="#fff"/>
+                      <path d="M0 0 L36 -13 L36 9Z" fill="#ffd43b" transform="rotate(90)"/>
+                      <path d="M0 0 L36 -13 L36 9Z" fill="#fff" transform="rotate(180)"/>
+                      <path d="M0 0 L36 -13 L36 9Z" fill="#ffd43b" transform="rotate(270)"/>
+                      <circle r="5" fill="#2b1b6b"/>
+                    </g>
+                  </g>
+                  <g fill="#fff" font-family="'Nunito Sans','Noto Sans','Noto Sans Devanagari',sans-serif" font-weight="700" font-size="34">
+                    <text class="float" x="318" y="84">अ</text>
+                    <text class="float d1" x="332" y="244">ع</text>
+                    <text class="float d2" x="92" y="86">A</text>
+                    <text class="float d3" x="236" y="292">文</text>
+                    <text class="float d1" x="350" y="160">あ</text>
+                  </g>
+                  <path class="twinkle" d="M300 130 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" fill="#fff"/>
+                  <path class="twinkle d1" d="M120 235 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#ffe066"/>
+                  <path class="twinkle d2" d="M190 36 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff"/>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Happiness Program -->
+          <article class="slide" style="--sk:var(--k2);--ga:#0b8f6a;--gb:#1864ab" aria-label="Happiness Program" data-name="Happiness Program" data-start="2026-12-14" data-end="2026-12-16">
+            <div class="info">
+              <div class="badges"><span class="tag"><i></i>Life-skills workshop</span><span class="status">Upcoming</span></div>
+              <h2>Happiness Program</h2>
+              <div class="when">
+                <div class="datebox"><strong>14–16</strong><small>December 2026</small></div>
+              </div>
+              <p class="desc">An immersive life-skills workshop founded by Gurudev Sri Sri Ravi Shankar. It blends practical wisdom with the rhythmic breathing technique Sudarshan Kriya to help you live with greater joy and resilience.</p>
+              <h3>What it supports · tap a tile</h3>
+              <div class="dims" id="dims">
+                <button class="dim" aria-pressed="true" style="--dc:#d9480f" data-c="#d9480f" data-text="More energy, stronger immunity and better sleep quality. It supports heart and lung health by lowering stress hormones.">Physical</button>
+                <button class="dim" aria-pressed="false" style="--dc:#1971c2" data-c="#1971c2" data-text="Clears mental clutter, sharpens focus and memory, and fosters calm alertness even under pressure.">Mental</button>
+                <button class="dim" aria-pressed="false" style="--dc:#c2255c" data-c="#c2255c" data-text="Helps release deep-seated stress and anxiety while nurturing stability, positivity and deeper connection in relationships.">Emotional</button>
+                <button class="dim" aria-pressed="false" style="--dc:#5f3dc4" data-c="#5f3dc4" data-text="Awakens inner stillness, self-awareness and a lasting sense of peace and purpose in daily life.">Spiritual</button>
+              </div>
+              <div class="dim-panel" id="dimPanel" style="--dc:#d9480f" aria-live="polite">More energy, stronger immunity and better sleep quality. It supports heart and lung health by lowering stress hormones.</div>
+              <div class="cta-row">
+                <a class="btn" href="https://aolt.in/1080305" target="_blank" rel="noopener">Register now <span class="arr" aria-hidden="true">→</span></a>
+                <a class="btn ghost" href="https://www.youtube.com/watch?v=jwNDKGtLg3I" target="_blank" rel="noopener">Watch intro video ↗</a>
+              </div>
+            </div>
+            <div class="media">
+              <div class="panel">
+                <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A glowing orb that grows and shrinks like a breath">
+                  <defs>
+                    <radialGradient id="orbg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#c5f6fa"/><stop offset="1" stop-color="#74c0fc"/></radialGradient>
+                  </defs>
+                  <g class="slow-spin">
+                    <g stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round">
+                      <line x1="200" y1="22" x2="200" y2="44"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(30 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(60 200 160)"/>
+                      <line x1="200" y1="22" x2="200" y2="44" transform="rotate(90 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(120 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(150 200 160)"/>
+                      <line x1="200" y1="22" x2="200" y2="44" transform="rotate(180 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(210 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(240 200 160)"/>
+                      <line x1="200" y1="22" x2="200" y2="44" transform="rotate(270 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(300 200 160)"/><line x1="200" y1="22" x2="200" y2="44" transform="rotate(330 200 160)"/>
+                    </g>
+                  </g>
+                  <circle class="ripple" cx="200" cy="160" r="64" fill="none" stroke="#fff" stroke-width="3"/>
+                  <circle class="ripple d1" cx="200" cy="160" r="64" fill="none" stroke="#fff" stroke-width="3"/>
+                  <circle class="ripple d2" cx="200" cy="160" r="64" fill="none" stroke="#fff" stroke-width="3"/>
+                  <g id="orb">
+                    <circle cx="200" cy="160" r="64" fill="url(#orbg)"/>
+                    <ellipse cx="178" cy="136" rx="16" ry="9" fill="#fff" fill-opacity=".8" transform="rotate(-30 178 136)"/>
+                  </g>
+                  <circle class="twinkle" cx="60" cy="70" r="4" fill="#fff"/>
+                  <circle class="twinkle d1" cx="340" cy="80" r="5" fill="#fff"/>
+                  <circle class="twinkle d2" cx="330" cy="250" r="4" fill="#fff"/>
+                  <circle class="twinkle d1" cx="70" cy="245" r="5" fill="#fff"/>
+                </svg>
+                <div class="orb-ui">
+                  <div class="orb-label" id="orbLabel">Take a slow breath</div>
+                  <button class="orb-btn" id="orbBtn" type="button">Tap to breathe with me</button>
+                  <div class="orb-note">A simple pacing exercise. Four counts in, six counts out.</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Sahaj Samadhi -->
+          <article class="slide" style="--sk:var(--k3);--ga:#4c3fcf;--gb:#a61e4d" aria-label="Sahaj Samadhi Dhyana Yoga" data-name="Sahaj Samadhi Dhyana Yoga" data-start="2026-12-21" data-end="2026-12-23">
+            <div class="info">
+              <div class="badges"><span class="tag"><i></i>Mantra-based meditation</span><span class="status">Upcoming</span></div>
+              <h2>Sahaj Samadhi Dhyana Yoga</h2>
+              <div class="when">
+                <div class="datebox"><strong>21–23</strong><small>December 2026</small></div>
+              </div>
+              <p class="desc">An effortless, mantra-based meditation technique taught by The Art of Living, founded by Gurudev Sri Sri Ravi Shankar. It does not ask you to force focus or watch your thoughts. A personal Sanskrit mantra lets the mind settle naturally into deep rest.</p>
+              <h3>How it works · tap to open</h3>
+              <div class="accs">
+                <details class="acc" open><summary><span class="ic"></span>Personal mantra<span class="chev">▾</span></summary><div class="body">You receive your own mantra during the course and use it as an inward tool in daily practice.</div></details>
+                <details class="acc"><summary><span class="ic"></span>Effortless practice<span class="chev">▾</span></summary><div class="body">Once learned, you practise on your own for about 15 to 20 minutes in a quiet spot, with no audio guidance or special props.</div></details>
+                <details class="acc"><summary><span class="ic"></span>How it differs<span class="chev">▾</span></summary><div class="body">Concentration meditation tries to control the mind, and mindfulness observes thoughts and emotions. Sahaj Samadhi lets the mind settle without mental effort.</div></details>
+              </div>
+              <h3>Reported benefits</h3>
+              <div class="chips"><span class="chip">Calm</span><span class="chip">Mental clarity</span><span class="chip">Deeper rest</span><span class="chip">Stress relief</span><span class="chip">Heart, breath and digestion</span><span class="chip">Stronger intuition</span></div>
+              <div class="cta-row">
+                <a class="btn" href="https://aolt.in/1081954" target="_blank" rel="noopener">Register now <span class="arr" aria-hidden="true">→</span></a>
+                <a class="btn ghost" href="https://www.youtube.com/watch?v=S-ruc_iUiJk" target="_blank" rel="noopener">Watch intro video ↗</a>
+              </div>
+            </div>
+            <div class="media">
+              <div class="panel">
+                <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A lotus blooming on calm water with drifting lights">
+                  <defs>
+                    <radialGradient id="g3"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                    <path id="petal" d="M0 0 C-26 -30 -22 -88 0 -118 C22 -88 26 -30 0 0Z"/>
+                  </defs>
+                  <circle class="pulse" cx="200" cy="165" r="130" fill="url(#g3)"/>
+                  <g class="bloom">
+                    <g fill="#fff" fill-opacity=".5">
+                      <use href="#petal" transform="translate(200 232) rotate(-74)"/><use href="#petal" transform="translate(200 232) rotate(-38)"/>
+                      <use href="#petal" transform="translate(200 232) rotate(38)"/><use href="#petal" transform="translate(200 232) rotate(74)"/>
+                    </g>
+                    <g fill="#ffd6f5" fill-opacity=".95">
+                      <use href="#petal" transform="translate(200 232) rotate(-52) scale(.92)"/><use href="#petal" transform="translate(200 232) rotate(-18) scale(.98)"/>
+                      <use href="#petal" transform="translate(200 232) rotate(18) scale(.98)"/><use href="#petal" transform="translate(200 232) rotate(52) scale(.92)"/>
+                    </g>
+                    <use href="#petal" transform="translate(200 232)" fill="#fff"/>
+                    <circle cx="200" cy="168" r="7" fill="#ffd43b"/>
+                  </g>
+                  <g stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round" fill="none">
+                    <path d="M70 248 Q135 236 200 248 T330 248"/><path d="M100 268 Q150 258 200 268 T300 268" stroke-opacity=".4"/>
+                  </g>
+                  <circle class="rise" cx="110" cy="230" r="4" fill="#ffe066"/>
+                  <circle class="rise d1" cx="150" cy="250" r="3" fill="#fff"/>
+                  <circle class="rise d2" cx="260" cy="240" r="4" fill="#ffe066"/>
+                  <circle class="rise d3" cx="300" cy="225" r="3" fill="#fff"/>
+                  <path class="twinkle" d="M80 80 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff"/>
+                  <path class="twinkle d1" d="M330 70 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" fill="#ffe066"/>
+                  <path class="twinkle d2" d="M300 150 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#fff"/>
+                  <circle cx="318" cy="46" r="18" fill="#fff" fill-opacity=".9"/><circle cx="328" cy="42" r="16" fill="#6a3fc9"/>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Intuition Process Juniors -->
+          <article class="slide" style="--sk:var(--k4);--ga:#fcc419;--gb:#e64980" aria-label="Intuition Process for Juniors" data-name="Intuition Process for Juniors" data-start="2027-01-03" data-end="2027-01-10">
+            <div class="info">
+              <div class="badges"><span class="tag"><i></i>Ages 5+ to 8</span><span class="status">Upcoming</span></div>
+              <h2>Intuition Process for Juniors</h2>
+              <div class="when">
+                <div class="datebox"><strong>3–10</strong><small>January</small></div>
+              </div>
+              <p class="desc">A program for children aged 5+ to 8, designed by Gurudev Sri Sri Ravi Shankar to build focus, emotional balance and intuitive awareness through age-appropriate practices.</p>
+              <h3>What kids do · tap to open</h3>
+              <div class="accs">
+                <details class="acc" open><summary><span class="ic"></span>Breathing and relaxation<span class="chev">▾</span></summary><div class="body">Simple breathing exercises, including age-appropriate breathwork and humming breath, plus guided relaxation and meditation.</div></details>
+                <details class="acc"><summary><span class="ic"></span>Games and blindfold play<span class="chev">▾</span></summary><div class="body">Playful activities such as identifying colours, copying drawings or letter hunts.</div></details>
+                <details class="acc"><summary><span class="ic"></span>Confidence and choices<span class="chev">▾</span></summary><div class="body">Activities that support calm focus, confidence and everyday decision-making.</div></details>
+              </div>
+              <div class="cta-row">
+                <a class="btn" href="https://www.artofliving.online/registration.php?event_id=1082545&ct_id=903&pkg_id=24418" target="_blank" rel="noopener">Register now <span class="arr" aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div class="media">
+              <div class="panel" style="min-height:260px">
+                <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A smiling blindfolded face surrounded by bouncing colour balls and letter blocks">
+                  <circle cx="200" cy="150" r="118" fill="#fff" fill-opacity=".22"/>
+                  <g class="wobble" style="transform-origin:200px 150px">
+                    <circle cx="200" cy="150" r="66" fill="#fff9db" stroke="#1b1840" stroke-width="4"/>
+                    <rect x="136" y="124" width="128" height="30" rx="8" fill="#339af0" stroke="#1b1840" stroke-width="3"/>
+                    <path d="M150 124 L162 154 M180 124 L192 154 M210 124 L222 154 M240 124 L252 154" stroke="#fff" stroke-opacity=".6" stroke-width="5"/>
+                    <path d="M172 178 Q200 204 228 178" fill="none" stroke="#1b1840" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="160" cy="172" r="9" fill="#ff8787" fill-opacity=".7"/><circle cx="240" cy="172" r="9" fill="#ff8787" fill-opacity=".7"/>
+                  </g>
+                  <circle class="bounce" cx="76" cy="88" r="20" fill="#fa5252" stroke="#fff" stroke-width="3"/>
+                  <circle class="bounce d1" cx="328" cy="96" r="24" fill="#339af0" stroke="#fff" stroke-width="3"/>
+                  <circle class="bounce d2" cx="88" cy="246" r="22" fill="#51cf66" stroke="#fff" stroke-width="3"/>
+                  <circle class="bounce d3" cx="318" cy="238" r="18" fill="#7950f2" stroke="#fff" stroke-width="3"/>
+                  <g font-family="'Sora','Nunito Sans',sans-serif" font-weight="800" font-size="28" text-anchor="middle">
+                    <g transform="rotate(-10 52 168)"><rect x="32" y="148" width="40" height="40" rx="9" fill="#fff" stroke="#1b1840" stroke-width="3"/><text x="52" y="178" fill="#1b1840">A</text></g>
+                    <g transform="rotate(10 350 168)"><rect x="330" y="148" width="40" height="40" rx="9" fill="#fff" stroke="#1b1840" stroke-width="3"/><text x="350" y="178" fill="#1b1840">B</text></g>
+                    <g transform="rotate(5 200 282)"><rect x="180" y="262" width="40" height="40" rx="9" fill="#fff" stroke="#1b1840" stroke-width="3"/><text x="200" y="292" fill="#1b1840">C</text></g>
+                  </g>
+                  <path class="twinkle" d="M130 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" fill="#fff"/>
+                  <path class="twinkle d1" d="M276 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff"/>
+                  <path class="twinkle d2" d="M268 298 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff"/>
+                </svg>
+              </div>
+              <div class="facts">
+                <div class="fact"><strong>5+ to 8</strong><span>Age group in years</span></div>
+                <div class="fact"><strong>10–11 days</strong><span>Typical duration</span></div>
+                <div class="fact"><strong>~2 hours</strong><span>In person, on selected days</span></div>
+                <div class="fact"><strong>~15 min</strong><span>Daily online Zoom follow-up</span></div>
+                <div class="fact"><strong>15–25 min</strong><span>Daily practice at home</span></div>
+                <div class="fact"><strong>Parents</strong><span>Involved in the program</span></div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="controls">
+          <div class="arrows">
+            <button class="arrow" id="prev" aria-label="Previous program">←</button>
+            <button class="arrow" id="next" aria-label="Next program">→</button>
+          </div>
+          <div class="counter" id="counter" aria-live="polite">1 / 4</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="venue" class="venue">
+    <div class="wrap">
+      <div class="venue-card">
+        <div>
+          <p class="eyebrow">Common venue for all programs</p>
+          <h2>Clubhouse, Karpe Prestige</h2>
+          <address>3rd Floor, Karpe Prestige, Near Shivaji Circle, Curchorem-Goa</address>
+        </div>
+        <a class="btn light" href="https://maps.app.goo.gl/5UDsWJCjRgpgvBLm7" target="_blank" rel="noopener">Open in Google Maps <span class="arr" aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="contact">
+  <div class="wrap row">
+    <div>
+      <h2>Questions? Call us</h2>
+      <p>Reach out to confirm dates, eligibility or seats before you register.</p>
+    </div>
+    <div class="contacts">
+      <div class="contact"><b>Reema Kakodkar</b> <a href="tel:9763463687">9763463687</a></div>
+      <div class="contact"><b>Mithili Kakodkar</b> <a href="tel:77980990887">77980990887</a></div>
+    </div>
+  </div>
+  <div class="wrap"><p class="small">Clubhouse, 3rd Floor, Karpe Prestige, Near Shivaji Circle, Curchorem-Goa</p></div>
+</footer>
+
+<script>
+(function () {
+  var track = document.getElementById('track');
+  var slides = Array.prototype.slice.call(track.querySelectorAll('.slide'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var counter = document.getElementById('counter');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = 0;
+
+  /* ---------- countdown status ---------- */
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  function statusFor(start, end) {
+    if (today < start) {
+      var d = Math.round((start - today) / 86400000);
+      return d === 1 ? 'Starts tomorrow' : 'Starts in ' + d + ' days';
+    }
+    if (today <= end) return 'Happening now';
+    return 'Completed';
+  }
+  var nextSlide = null;
+  slides.forEach(function (s) {
+    var st = parse(s.dataset.start), en = parse(s.dataset.end);
+    var chip = s.querySelector('.status');
+    if (chip) chip.textContent = statusFor(st, en);
+    if (!nextSlide && today <= en) nextSlide = { slide: s, st: st, en: en };
+  });
+  var nextText = document.getElementById('nextText');
+  var heroReg = document.getElementById('heroReg');
+  if (nextSlide) {
+    nextText.textContent = 'Next up: ' + nextSlide.slide.dataset.name + ' · ' + statusFor(nextSlide.st, nextSlide.en);
+    var reg = nextSlide.slide.querySelector('.btn');
+    if (reg) heroReg.href = reg.href;
+  } else {
+    document.getElementById('nextChip').hidden = true;
+  }
+
+  /* ---------- slider ---------- */
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    track.scrollTo({ left: slides[i].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function setActive(i) {
+    if (i === current && tabs[i].getAttribute('aria-selected') === 'true' && document.body.dataset.active === String(i)) return;
+    current = i;
+    tabs.forEach(function (t, idx) { t.setAttribute('aria-selected', idx === i ? 'true' : 'false'); });
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    document.body.dataset.active = String(i);
+    var bar = tabs[i].parentNode;
+    bar.scrollTo({ left: tabs[i].offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    if (i !== 1) stopBreath();
+  }
+  var ticking = false;
+  track.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var best = 0, bestDist = Infinity;
+      slides.forEach(function (s, idx) {
+        var d = Math.abs(s.offsetLeft - track.scrollLeft);
+        if (d < bestDist) { bestDist = d; best = idx; }
+      });
+      setActive(best);
+      ticking = false;
+    });
+  });
+  tabs.forEach(function (t, idx) { t.addEventListener('click', function () { go(idx); }); });
+  prev.addEventListener('click', function () { go(current - 1); });
+  next.addEventListener('click', function () { go(current + 1); });
+  track.addEventListener('keydown', function (e) {
+    if (e.target !== track) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+  });
+  window.addEventListener('resize', function () { track.scrollTo({ left: slides[current].offsetLeft, behavior: 'auto' }); });
+
+  /* ---------- Happiness dimension tiles ---------- */
+  var dimBtns = Array.prototype.slice.call(document.querySelectorAll('.dim'));
+  var dimPanel = document.getElementById('dimPanel');
+  dimBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      dimBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      dimPanel.textContent = b.dataset.text;
+      dimPanel.style.setProperty('--dc', b.dataset.c);
+    });
+  });
+
+  /* ---------- breathing orb ---------- */
+  var orb = document.getElementById('orb');
+  var orbLabel = document.getElementById('orbLabel');
+  var orbBtn = document.getElementById('orbBtn');
+  var breathing = false, timer = null;
+  function inhale() {
+    orbLabel.textContent = 'Breathe in';
+    orb.style.transitionDuration = '4s';
+    orb.style.transform = 'scale(1.4)';
+    timer = setTimeout(exhale, 4000);
+  }
+  function exhale() {
+    orbLabel.textContent = 'Breathe out';
+    orb.style.transitionDuration = '6s';
+    orb.style.transform = 'scale(1)';
+    timer = setTimeout(inhale, 6000);
+  }
+  function startBreath() { breathing = true; orbBtn.textContent = 'Stop'; inhale(); }
+  function stopBreath() {
+    if (!breathing) return;
+    breathing = false; clearTimeout(timer);
+    orb.style.transitionDuration = '1s'; orb.style.transform = 'scale(1)';
+    orbLabel.textContent = 'Nicely done'; orbBtn.textContent = 'Tap to breathe with me';
+  }
+  orbBtn.addEventListener('click', function () { breathing ? stopBreath() : startBreath(); });
+
+  prev.disabled = true;
+  setActive(0);
+})();
+</script>
+</body>
+</html>
