@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Layout: sticky logo header, colourful animated hero with next-program countdown, tabbed slider where each program has its own colour world (info + interactive bits left, animated illustration right), venue band, contact footer. */
+/* Layout: sticky logo header, colourful animated hero with next-program countdown, tabbed slider where each program has its own colour world (info + interactive bits left, animated illustration right), weekly follow-up sessions, venue band, contact footer. */
 @property --tint { syntax: "<color>"; inherits: true; initial-value: #d9480f; }
 
 :root {
@@ -256,6 +256,33 @@ details.acc[open] .chev { transform: rotate(180deg); }
 .wobble { animation: wobble 3s ease-in-out infinite; }
 @keyframes wobble { 50% { transform: rotate(4deg); } }
 
+/* Follow-up sessions */
+.followup { margin-top: 36px; scroll-margin-top: 80px; }
+.fu-head { max-width: 62ch; }
+.fu-head .eyebrow { color: var(--muted); opacity: 1; }
+.fu-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; margin-top: 6px; }
+.fu-head p { margin-top: 10px; color: var(--muted); }
+.fu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.fu-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 22px 22px 22px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.fu-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, var(--ga), var(--gb)); }
+.fu-card:hover { transform: translateY(-4px); border-color: var(--sk); box-shadow: 0 14px 30px color-mix(in srgb, var(--sk) 22%, transparent); }
+.fu-who { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: 4px; font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; padding: 6px 13px; border-radius: 999px; background: color-mix(in srgb, var(--sk) 16%, var(--surface)); }
+.fu-who i { width: 9px; height: 9px; border-radius: 50%; background: var(--sk); }
+.fu-card h3 { font-size: 1.35rem; font-weight: 800; text-transform: none; letter-spacing: 0; color: var(--ink); margin-top: 0; }
+.fu-time {
+  background: linear-gradient(135deg, var(--ga), var(--gb)); color: #fff;
+  border-radius: 16px; padding: 12px 16px;
+}
+.fu-time strong { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.fu-time span { display: block; margin-top: 2px; font-weight: 700; font-size: .95rem; opacity: .95; }
+.fu-place { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.fu-place::before { content: ""; width: 12px; height: 12px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--sk); flex: none; }
+.fu-note { color: var(--muted); font-size: .92rem; }
+
 /* Venue */
 .venue { margin-top: 36px; }
 .venue-card {
@@ -289,6 +316,9 @@ details.acc[open] .chev { transform: rotate(180deg); }
 .arrow:disabled { opacity: .35; cursor: default; }
 .counter { font-family: var(--font-display); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+@media (max-width: 960px) {
+  .fu-grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 860px) {
   .slide { grid-template-columns: minmax(0, 1fr); }
   .media { order: -1; }
@@ -320,6 +350,7 @@ details.acc[open] .chev { transform: rotate(180deg); }
     </a>
     <nav class="nav" aria-label="Page sections">
       <a href="#programs">Programs</a>
+      <a href="#followup">Follow-up</a>
       <a href="#venue">Venue</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -619,6 +650,42 @@ details.acc[open] .chev { transform: rotate(180deg); }
           </div>
           <div class="counter" id="counter" aria-live="polite">1 / 4</div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly follow-up sessions -->
+  <section id="followup" class="followup" aria-label="Follow-up sessions">
+    <div class="wrap">
+      <div class="fu-head">
+        <p class="eyebrow">Follow-up sessions</p>
+        <h2>Keep the practice going, every week</h2>
+        <p>Regular follow-up gatherings for those who have done the programs. Join the one that suits your age and location.</p>
+      </div>
+      <div class="fu-grid">
+        <article class="fu-card" style="--sk:var(--k2);--ga:#0b8f6a;--gb:#1864ab">
+          <span class="fu-who"><i></i>Adults</span>
+          <h3>Weekly follow-up</h3>
+          <div class="fu-time"><strong>Every Tuesday</strong><span>7 PM to 8:30 PM</span></div>
+          <div class="fu-place">Curchorem</div>
+          <p class="fu-note">Clubhouse, Karpe Prestige, Near Shivaji Circle.</p>
+        </article>
+
+        <article class="fu-card" style="--sk:var(--k4);--ga:#fcc419;--gb:#e64980">
+          <span class="fu-who"><i></i>Kids &amp; teens · 8+ to 17 years</span>
+          <h3>Weekly follow-up</h3>
+          <div class="fu-time"><strong>Every Sunday</strong><span>11 AM</span></div>
+          <div class="fu-place">Curchorem</div>
+          <p class="fu-note">Clubhouse, Karpe Prestige, Near Shivaji Circle.</p>
+        </article>
+
+        <article class="fu-card" style="--sk:var(--k3);--ga:#4c3fcf;--gb:#a61e4d">
+          <span class="fu-who"><i></i>Follow-up</span>
+          <h3>Shigao-Collem</h3>
+          <div class="fu-time"><strong>2nd to 4th Saturday/Sunday</strong><span>4:30 PM</span></div>
+          <div class="fu-place">Shigao-Collem</div>
+          <p class="fu-note">Call to confirm the exact day and venue.</p>
+        </article>
       </div>
     </div>
   </section>
